@@ -7,7 +7,7 @@ working **hybrid search** (BM25 + vector).
 
 > **Upgrading from an earlier version?** See [UPGRADING.md](UPGRADING.md).
 
-- Fess: **15.10** (the in-development build, `snapshot`; pin `FESS_VERSION=15.9.0` for the release)
+- Fess: **15.10** (`ghcr.io/codelibs/fess:15.10.0`)
 - Search engine: OpenSearch (`ghcr.io/codelibs/fess-opensearch:3.10.1`)
 - Semantic search: **Fess core** — no plugin. Semantic search moved into Fess itself in
   15.8, and [`fess-webapp-semantic-search`](https://github.com/codelibs/fess-webapp-semantic-search)
@@ -63,7 +63,7 @@ init-semantic (one-shot: registers + deploys the embedding
    │            model, writes the model id to a shared volume)
    │ (completed)
    ▼
-fess01 (Fess 15.9; entrypoint injects the model id as a JVM property)
+fess01 (Fess 15.10; entrypoint injects the model id as a JVM property)
    │ (healthy)
    ├──────────────────────────────► https-portal (TLS reverse proxy,
    │                                              production overlay only)
@@ -214,7 +214,7 @@ cp .env.example .env
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `FESS_VERSION` / `OPENSEARCH_VERSION` | `snapshot` / `3.10.1` | Image tags |
+| `FESS_VERSION` / `OPENSEARCH_VERSION` | `15.10.0` / `3.10.1` | Image tags |
 | `MODEL_NAME` / `MODEL_VERSION` / `MODEL_FORMAT` | multilingual MiniLM-L12-v2 / `1.0.1` / `TORCH_SCRIPT` | ML Commons model to deploy |
 | `MODEL_DIMENSION` | `384` | Must match the model; baked into the index mapping |
 | `MODEL_MAX_WAIT` | `900` | Seconds to wait for model register + deploy |
@@ -230,7 +230,7 @@ cp .env.example .env
 | `CHUNK_JOB_START_DELAY` | `35` | Seconds to wait before that launch |
 | `CHUNK_JOB_CONCURRENCY` / `CHUNK_JOB_BULK_SIZE` | `2` / `20` | Indexer job throughput |
 | `CHUNK_SETUP_MAX_WAIT` | `300` | Seconds `init-fess-chunk` waits to launch the job |
-| `THEME_NAME` / `FESS_THEMES_REF` / `FESS_THEMES_REPO` / `FESS_THEMES_DIR` | `semanticlens` / `main` | UI theme source |
+| `THEME_NAME` / `FESS_THEMES_REF` / `FESS_THEMES_REPO` / `FESS_THEMES_DIR` | `semanticlens` / `15.10.x` | UI theme source |
 | `OPENSEARCH_HEAP` / `OPENSEARCH_HEAP_PROD` | `2g` / `3g` | JVM heap |
 | `FESS_ADMIN_PASSWORD` | `admin` | Initial admin password |
 | `DOMAIN` | `semantic.codelibs.org` | Production overlay only |
@@ -339,7 +339,7 @@ info, and job logs is **90 days** (`purge.searchlog.day`, `purge.userinfo.day`,
   a live `system.properties`; it only warns when `theme.default` disagrees with
   `THEME_NAME`.
 - **Optional plugins:** add a `FESS_PLUGINS` entry to `fess01` in `compose.yaml`, e.g.
-  `fess-script-groovy:15.9.0`. Do **not** add `fess-webapp-semantic-search`.
+  `fess-script-groovy:15.10.0`. Do **not** add `fess-webapp-semantic-search`.
 
 > **`MODEL_VERSION`-only change is silently ignored:** `init-semantic` identifies a
 > registered model by `MODEL_NAME`, not by version. Bumping `MODEL_VERSION` alone on an
@@ -359,8 +359,8 @@ docker compose up -d
 `bin/setup.sh` is safe to re-run; it never overwrites the live `system.properties`.
 Moving to a new Fess release can need extra steps; see [UPGRADING.md](UPGRADING.md).
 
-**Development build:** `FESS_VERSION` defaults to `snapshot` (`ghcr.io/codelibs/fess:snapshot`),
-the unreleased 15.10 build. Set `FESS_VERSION=15.9.0` in `.env` for the stable release.
+**Trying the development build:** set `FESS_VERSION=snapshot` (`ghcr.io/codelibs/fess:snapshot`)
+and `FESS_THEMES_REF=main` in `.env` to run the unreleased build.
 
 ## Production
 

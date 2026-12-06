@@ -4,6 +4,8 @@ Steps for moving an existing stack to a newer Fess release, newest first. A fres
 
 ## Upgrading from Fess 15.9 to 15.10
 
+The defaults now pin Fess 15.10.0 and the `15.10.x` branch of fess-themes. A `.env` you copied from `.env.example` keeps its own values through `git pull`: set `FESS_VERSION=15.10.0`, `OPENSEARCH_VERSION=3.10.1` and `FESS_THEMES_REF=15.10.x` there, or remove those lines. If you added plugins to `FESS_PLUGINS`, use their 15.10.0 versions. Then follow [Update](README.md#update).
+
 OpenSearch moves from 3.9.0 to 3.10.1 (`OPENSEARCH_VERSION`). `docker compose pull` and `docker compose up -d` open the existing data volume as it is: the indices, the stored vectors and the search results are unchanged, and no reindex or re-crawl is needed. The embedding model is redeployed by OpenSearch on its own about 15 seconds after the start; vector search is unavailable until then. A volume that 3.10.1 has opened cannot be opened by 3.9.0 again, so copy the volume first if you may need to go back.
 
 ## Upgrading from Fess 15.8
@@ -22,7 +24,9 @@ miss. `init-fess-chunk` does not repair it: it leaves an already-enabled job alo
 The index and the stored vectors carry over as they are; the upgrade needs no reindex
 and no re-crawl. Switch the stored scripts to JavaScript once, right after the upgrade:
 
-1. `git pull`, then set `FESS_VERSION=15.9.0` in `.env` if you pinned it there.
+1. `git pull`, then set `FESS_VERSION=15.9.0`, `OPENSEARCH_VERSION=3.9.0` and
+   `FESS_THEMES_REF=15.9.x` in `.env`. Without them, the defaults of this repository
+   give Fess 15.10.0.
 2. Re-run setup and start the stack:
    ```sh
    bash bin/setup.sh
