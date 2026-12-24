@@ -2,6 +2,23 @@
 
 Steps for moving an existing stack to a newer Fess release, newest first. A fresh install needs none of this; see [README.md](README.md).
 
+## Upgrading from Fess 15.10 to 15.11
+
+Fess 15.11 replaces `content_chunker.search.enabled` and `rank.fusion.engine.enabled` with one
+setting, `rank.fusion.mode`, and ignores the two old ones. This stack sets the new one through
+`RANK_FUSION_MODE` (default `hybrid`), which replaces `RANK_FUSION_ENGINE`. This setting change
+needs no reindex.
+
+- This `compose.yaml` needs Fess 15.11: an older image ignores `rank.fusion.mode` and searches
+  by keyword only. A `.env` you copied from `.env.example` keeps `FESS_VERSION=15.10.0` through
+  `git pull`, so set it to your 15.11 version or remove the line.
+- A `.env` with `RANK_FUSION_ENGINE=true`, or without it, needs nothing for the search mode;
+  remove the line.
+- If you set `RANK_FUSION_ENGINE=false`, replace it with `RANK_FUSION_MODE=legacy` to keep the
+  same ranking, or move to `hybrid`: `legacy` is deprecated.
+- If you added `content_chunker.search.enabled` to `data/fess/opt/fess/system.properties`,
+  remove it. To search by keyword only, set `RANK_FUSION_MODE=keyword`.
+
 ## Upgrading from Fess 15.9 to 15.10
 
 The defaults now pin Fess 15.10.0 and the `15.10.x` branch of fess-themes. A `.env` you copied from `.env.example` keeps its own values through `git pull`: set `FESS_VERSION=15.10.0`, `OPENSEARCH_VERSION=3.10.1` and `FESS_THEMES_REF=15.10.x` there, or remove those lines. If you added plugins to `FESS_PLUGINS`, use their 15.10.0 versions. Then follow [Update](README.md#update).
