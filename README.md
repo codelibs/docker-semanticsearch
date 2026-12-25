@@ -7,7 +7,7 @@ working **hybrid search** (BM25 + vector).
 
 > **Upgrading from an earlier version?** See [UPGRADING.md](UPGRADING.md).
 
-- Fess: **15.10** (`ghcr.io/codelibs/fess:15.10.0`)
+- Fess: **15.11 development build** (`ghcr.io/codelibs/fess:snapshot`; for Fess 15.10, use the `15.10.x` branch of this repository)
 - Search engine: OpenSearch (`ghcr.io/codelibs/fess-opensearch:3.10.1`)
 - Semantic search: **Fess core** — no plugin. Semantic search moved into Fess itself in
   15.8, and [`fess-webapp-semantic-search`](https://github.com/codelibs/fess-webapp-semantic-search)
@@ -63,7 +63,7 @@ init-semantic (one-shot: registers + deploys the embedding
    │            model, writes the model id to a shared volume)
    │ (completed)
    ▼
-fess01 (Fess 15.10; entrypoint injects the model id as a JVM property)
+fess01 (Fess 15.11; entrypoint injects the model id as a JVM property)
    │ (healthy)
    ├──────────────────────────────► https-portal (TLS reverse proxy,
    │                                              production overlay only)
@@ -134,8 +134,8 @@ Once `fess01` is healthy and both helpers show `Exited (0)`, open `http://localh
 
 ### Crawl and search
 
-1. Sign in to the admin UI at `http://localhost:8080/admin` (default `admin` / `admin`;
-   on first sign-in with the default password Fess asks you to set a new one).
+1. Sign in to the admin UI at `http://localhost:8080/admin` as `admin`, with the
+   `FESS_ADMIN_PASSWORD` that `bin/setup.sh` wrote to `.env`.
 2. **Admin > Crawler > Web Config > Create New**: enter a **Name** and the seed **URLs**
    (one per line). Optionally scope the crawl with **Included URLs For Crawling** (a regex,
    e.g. `https://example.com/docs/.*`) and a **Max Access Count**, then **Create**.
@@ -214,7 +214,7 @@ cp .env.example .env
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `FESS_VERSION` / `OPENSEARCH_VERSION` | `15.10.0` / `3.10.1` | Image tags |
+| `FESS_VERSION` / `OPENSEARCH_VERSION` | `snapshot` / `3.10.1` | Image tags |
 | `MODEL_NAME` / `MODEL_VERSION` / `MODEL_FORMAT` | multilingual MiniLM-L12-v2 / `1.0.1` / `TORCH_SCRIPT` | ML Commons model to deploy |
 | `MODEL_DIMENSION` | `384` | Must match the model; baked into the index mapping |
 | `MODEL_MAX_WAIT` | `900` | Seconds to wait for model register + deploy |
@@ -230,9 +230,9 @@ cp .env.example .env
 | `CHUNK_JOB_START_DELAY` | `35` | Seconds to wait before that launch |
 | `CHUNK_JOB_CONCURRENCY` / `CHUNK_JOB_BULK_SIZE` | `2` / `20` | Indexer job throughput |
 | `CHUNK_SETUP_MAX_WAIT` | `300` | Seconds `init-fess-chunk` waits to launch the job |
-| `THEME_NAME` / `FESS_THEMES_REF` / `FESS_THEMES_REPO` / `FESS_THEMES_DIR` | `semanticlens` / `15.10.x` | UI theme source |
+| `THEME_NAME` / `FESS_THEMES_REF` / `FESS_THEMES_REPO` / `FESS_THEMES_DIR` | `semanticlens` / `main` | UI theme source |
 | `OPENSEARCH_HEAP` / `OPENSEARCH_HEAP_PROD` | `2g` / `3g` | JVM heap |
-| `FESS_ADMIN_PASSWORD` | `admin` | Initial admin password |
+| `FESS_ADMIN_PASSWORD` | random, written by `bin/setup.sh` | Initial admin password. Keep it in `.env`: `cp .env.example .env` after the setup would discard it |
 | `DOMAIN` | `semantic.codelibs.org` | Production overlay only |
 
 > **Chunk size must fit the model.** `CHUNK_SIZE` is measured in characters, but the
@@ -345,7 +345,7 @@ info, and job logs is **90 days** (`purge.searchlog.day`, `purge.userinfo.day`,
   a live `system.properties`; it only warns when `theme.default` disagrees with
   `THEME_NAME`.
 - **Optional plugins:** add a `FESS_PLUGINS` entry to `fess01` in `compose.yaml`, e.g.
-  `fess-script-groovy:15.10.0`. Do **not** add `fess-webapp-semantic-search`.
+  `fess-script-groovy:15.11.0-SNAPSHOT`. Do **not** add `fess-webapp-semantic-search`.
 
 > **`MODEL_VERSION`-only change is silently ignored:** `init-semantic` identifies a
 > registered model by `MODEL_NAME`, not by version. Bumping `MODEL_VERSION` alone on an
@@ -365,8 +365,8 @@ docker compose up -d
 `bin/setup.sh` is safe to re-run; it never overwrites the live `system.properties`.
 Moving to a new Fess release can need extra steps; see [UPGRADING.md](UPGRADING.md).
 
-**Trying the development build:** set `FESS_VERSION=snapshot` (`ghcr.io/codelibs/fess:snapshot`)
-and `FESS_THEMES_REF=main` in `.env` to run the unreleased build.
+**Using Fess 15.10:** this branch runs the unreleased 15.11 build. For the 15.10 release, check out
+the `15.10.x` branch of this repository.
 
 ## Production
 

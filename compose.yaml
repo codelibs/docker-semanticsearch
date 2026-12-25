@@ -78,7 +78,7 @@ services:
       - semantic_net
 
   fess01:
-    image: ghcr.io/codelibs/fess:${FESS_VERSION:-15.10.0}
+    image: ghcr.io/codelibs/fess:${FESS_VERSION:-snapshot}
     container_name: fess01
     restart: always
     ports:
@@ -115,6 +115,8 @@ services:
       # that is refused (HTTP 400). Fess fuses by itself instead for advanced search
       # (as.*) and with RANK_FUSION_MODE=legacy; an explicit sort, a geo or a
       # similar-document search skips the vector half and is keyword-only.
+      # Password of `admin` when the user index is first created (bin/setup.sh writes it to .env).
+      FESS_CONFIG_INDEX_USER_INITIAL_PASSWORD: "${FESS_ADMIN_PASSWORD:-admin}"
       FESS_JAVA_OPTS: >-
         -Dfess.config.rank.fusion.mode=${RANK_FUSION_MODE:-hybrid}
         -Dfess.config.rank.fusion.combination.technique=${RANK_FUSION_TECHNIQUE:-rrf}
@@ -123,7 +125,6 @@ services:
         -Dfess.config.query.facet.fields=label,host
         -Dfess.config.query.additional.response.fields=searcher
         -Dfess.config.query.additional.api.response.fields=searcher
-        -Dfess.config.index.user.initial_password=${FESS_ADMIN_PASSWORD:-admin}
         -Dfess.system.content_chunker.enabled=true
         -Dfess.system.content_chunker.embedding.name=opensearch
         -Dfess.system.content_chunker.embedding.dimension=${MODEL_DIMENSION:-384}

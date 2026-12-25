@@ -125,8 +125,8 @@ trap 'rm -f "${COOKIE}" "${PAGE}" "${RESP}"' EXIT
 
 # ---------------------------------------------------------------------------
 # 3. Form login. Credential processing lives in the login() execute method
-#    (/login/login); /login/ only renders the form. The default admin password is
-#    accepted (Fess returns the change-password page but the session is authenticated).
+#    (/login/login); /login/ only renders the form. The shipped `admin` password does
+#    not work here: Fess only lets such a session change it.
 # ---------------------------------------------------------------------------
 login_token="$(curl -fsS -c "${COOKIE}" "${FESS_URL}/login/" | extract_token)"
 [ -n "${login_token}" ] || { log "ERROR: could not read the login token"; exit 1; }
@@ -141,7 +141,7 @@ curl -fsS -b "${COOKIE}" -c "${COOKIE}" -X POST "${FESS_URL}/login/login" \
 # crudMode 4 = DETAILS (see org.codelibs.fess.app.web.CrudMode).
 load_details() {
   curl -fsS -b "${COOKIE}" "${FESS_URL}/admin/scheduler/details/4/${JOB_ID}" -o "${PAGE}"
-  grep -q 'name="versionNo"' "${PAGE}" || { log "ERROR: admin login failed (check FESS_ADMIN_PASSWORD)"; return 1; }
+  grep -q 'name="versionNo"' "${PAGE}" || { log "ERROR: admin login failed (FESS_ADMIN_PASSWORD must be the current password, and not the shipped admin)"; return 1; }
 }
 load_details || exit 1
 
