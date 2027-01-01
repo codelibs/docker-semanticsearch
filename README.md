@@ -16,9 +16,8 @@ working **hybrid search** (BM25 + vector).
   hosted in OpenSearch ML Commons
 - Hybrid ranking: **in OpenSearch** — the keyword and the vector query run as one
   `hybrid` query (Neural Search), new in Fess 15.9
-- UI theme (default): **SemanticLens** — labels each result with the searcher that
-  produced it (keyword / semantic / hybrid) and shows a legend, so you can see how
-  hybrid search ranked each hit
+- UI theme (default): **SemanticLens** — shows for each result whether it was found by
+  keyword, by meaning, or both, so you can see what hybrid search contributed
 
 ## Public Site
 
@@ -176,9 +175,6 @@ after you
 - select a **facet**, a **label**, or a sidebar filter (file type, date, size), or
 - add `filetype:`, `label:`, `site:` or another `field:value` condition to the query.
 
-Quote a `site:` value that contains a `/` (`site:"example.com/docs/"`): unquoted, the
-keyword half splits the value at the slash and matches nothing.
-
 Fess still answers with keyword search alone when the free text itself uses search syntax
 or the request asks for something the vector query cannot do:
 
@@ -188,7 +184,8 @@ or the request asks for something the vector query cannot do:
 - negated text (`-word`, `NOT word`), `allintitle:` / `allinurl:`
 - a query that is only a filter, with no free text
 - an explicit **sort order**, a geo search, or a similar-document search
-- the embedding model is unavailable (Fess logs a WARN and serves keyword results)
+- the embedding model is unavailable or refuses the request (Fess logs a WARN and serves
+  keyword results; the `/api/v2/search` response carries `"partial": true`)
 
 A wildcard (`*`, `?`), prefix or fuzzy (`~`) term that has a letter or digit in it does not
 count: Fess 15.10 embeds its characters as typed, so a question ending in a half-width `?`
@@ -330,6 +327,8 @@ info, and job logs is **90 days** (`purge.searchlog.day`, `purge.userinfo.day`,
   recreate `fess01` so it picks up the new `model_id`
   (`docker compose up -d --force-recreate fess01`), and re-run the Content Chunk Vector
   Indexer job.
+  Reindex does not start while a scheduled job is running, including the system jobs that
+  run every minute. The page says so; run it again a little later.
 - **ANN settings** (`KNN_METHOD` / `KNN_ENGINE` / `KNN_SPACE_TYPE`) are also mapping-time
   values and need the same reindex.
 - **Chunk size / overlap / cron** take effect on the next job run; no reindex is needed,
@@ -402,6 +401,12 @@ via `jvm.chunk.options` in `fess_config.properties`, or cap each run with
   `content_chunker.*` settings were in place, or `MODEL_DIMENSION` / `KNN_ENGINE` changed.
   Run **Admin > System Info > Maintenance > Reindex** with *Update aliases* enabled, then
   `docker compose up -d init-fess-chunk`. On a fresh stack this should never happen.
+- **Search intermittently returns keyword hits only, and `fess01` logs `statusCode=429`:**
+  ML Commons refuses to embed the query while its memory circuit breaker is open
+  (`Memory Circuit Breaker is open`). With the default 2g heap this can happen when the
+  JVM heap use of OpenSearch passes `plugins.ml_commons.jvm_heap_memory_threshold`
+  (85 by default), and it lasts until memory is reclaimed. Give OpenSearch more heap
+  (`OPENSEARCH_HEAP`) or raise that cluster setting.
 - **Search returns keyword hits only:**
   1. Confirm vectors exist — the `content_chunk_status` aggregation above should show
      `done` documents. If everything is `pending`, the indexer job has not run: check
