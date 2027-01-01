@@ -401,7 +401,7 @@ via `jvm.chunk.options` in `fess_config.properties`, or cap each run with
   `content_chunker.*` settings were in place, or `MODEL_DIMENSION` / `KNN_ENGINE` changed.
   Run **Admin > System Info > Maintenance > Reindex** with *Update aliases* enabled, then
   `docker compose up -d init-fess-chunk`. On a fresh stack this should never happen.
-- **Search intermittently returns keyword hits only, and `fess01` logs `statusCode=429`:**
+- **Search intermittently returns keyword hits only, and `fess01` logs `lastStatus=429`:**
   ML Commons refuses to embed the query while its memory circuit breaker is open
   (`Memory Circuit Breaker is open`). With the default 2g heap this can happen when the
   JVM heap use of OpenSearch passes `plugins.ml_commons.jvm_heap_memory_threshold`
