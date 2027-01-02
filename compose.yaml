@@ -19,7 +19,9 @@ services:
       # The `ml` role lets ML Commons host the embedding model in-cluster. Fess
       # calls its _predict API directly; no ingest pipeline is involved.
       - node.roles=cluster_manager,data,ingest,ml
-      - "OPENSEARCH_JAVA_OPTS=-Xms${OPENSEARCH_HEAP:-2g} -Xmx${OPENSEARCH_HEAP:-2g}"
+      # ML Commons answers _predict with 429 while heap use, garbage included, is above 85%.
+      # By default G1 lets the young generation grow to 60% of the heap before collecting it.
+      - "OPENSEARCH_JAVA_OPTS=-Xms${OPENSEARCH_HEAP:-2g} -Xmx${OPENSEARCH_HEAP:-2g} -XX:MaxNewSize=512m"
       - "DISABLE_INSTALL_DEMO_CONFIG=true"
       - "DISABLE_SECURITY_PLUGIN=true"
       - "FESS_DICTIONARY_PATH=/usr/share/opensearch/config/dictionary"

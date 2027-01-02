@@ -38,4 +38,4 @@ services:
 
   search01:
     environment:
-      OPENSEARCH_JAVA_OPTS: -Xms${OPENSEARCH_HEAP_PROD:-3g} -Xmx${OPENSEARCH_HEAP_PROD:-3g}
+      OPENSEARCH_JAVA_OPTS: -Xms${OPENSEARCH_HEAP_PROD:-3g} -Xmx${OPENSEARCH_HEAP_PROD:-3g} -XX:MaxNewSize=512m

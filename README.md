@@ -361,6 +361,10 @@ docker compose pull
 docker compose up -d
 ```
 
+With the production overlay, give both files to the last two commands
+(`docker compose -f compose.yaml -f compose-production.yaml ...`); without them the containers
+are recreated without the overlay.
+
 `bin/setup.sh` is safe to re-run; it never overwrites the live `system.properties`.
 Moving to a new Fess release can need extra steps; see [UPGRADING.md](UPGRADING.md).
 
@@ -402,11 +406,14 @@ via `jvm.chunk.options` in `fess_config.properties`, or cap each run with
   Run **Admin > System Info > Maintenance > Reindex** with *Update aliases* enabled, then
   `docker compose up -d init-fess-chunk`. On a fresh stack this should never happen.
 - **Search intermittently returns keyword hits only, and `fess01` logs `lastStatus=429`:**
-  ML Commons refuses to embed the query while its memory circuit breaker is open
-  (`Memory Circuit Breaker is open`). With the default 2g heap this can happen when the
-  JVM heap use of OpenSearch passes `plugins.ml_commons.jvm_heap_memory_threshold`
-  (85 by default), and it lasts until memory is reclaimed. Give OpenSearch more heap
-  (`OPENSEARCH_HEAP`) or raise that cluster setting.
+  ML Commons refused to embed the query because its memory circuit breaker is open. Fess logs
+  only the status; the `Memory Circuit Breaker is open` text is in the body of the OpenSearch
+  `_predict` response. The breaker is open while the JVM heap use of OpenSearch, uncollected
+  garbage included, is above `plugins.ml_commons.jvm_heap_memory_threshold` (85 by default),
+  typically for up to about a minute after the model has been deployed again. This stack caps
+  the young generation (`-XX:MaxNewSize=512m`) to avoid it. If it still happens, give
+  OpenSearch more heap (`OPENSEARCH_HEAP`, or `OPENSEARCH_HEAP_PROD` with the production
+  overlay) or raise that cluster setting.
 - **Search returns keyword hits only:**
   1. Confirm vectors exist — the `content_chunk_status` aggregation above should show
      `done` documents. If everything is `pending`, the indexer job has not run: check
