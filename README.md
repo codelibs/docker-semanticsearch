@@ -183,7 +183,8 @@ or the request asks for something the vector query cannot do:
   last word, as in `what is a black hole?`, is fine)
 - negated text (`-word`, `NOT word`), `allintitle:` / `allinurl:`
 - a query that is only a filter, with no free text
-- an explicit **sort order**, a geo search, or a similar-document search
+- a **sort order** other than best score first (`score.desc`), a geo search, or a
+  similar-document search
 - the embedding model is unavailable or refuses the request (Fess logs a WARN and serves
   keyword results; the `/api/v2/search` response carries `"partial": true`)
 
@@ -422,7 +423,8 @@ via `jvm.chunk.options` in `fess_config.properties`, or cap each run with
      model is not serving leaves them `pending` too (see the next item).
   2. Confirm the query is not hitting the syntax gate — see
      [When semantic search does *not* run](#when-semantic-search-does-not-run). A sort
-     order, a quoted phrase or a lone `?` (as in `miso soup ?`) is enough to disable it.
+     order other than `score.desc`, a quoted phrase or a lone `?` (as in `miso soup ?`) is
+     enough to disable it.
   3. Confirm `fess01` picked up a model id:
      `docker compose logs fess01 | grep 'Injecting embedding model_id'`.
 - **Documents stay `pending` although the indexer job shows `ok`:** when the embedding
